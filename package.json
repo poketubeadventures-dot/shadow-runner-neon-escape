@@ -1,0 +1,41 @@
+{
+  "name": "shadow-runner-neon-escape",
+  "version": "1.0.0",
+  "description": "A fast neon 2D endless runner built with Phaser 3, Vite and TypeScript.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "verify": "node tools/verify-patterns.ts"
+  },
+  "keywords": ["game", "phaser", "endless-runner", "canvas", "typescript", "vite"],
+  "author": "Shadow Runner contributors",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/poketubeadventures-dot/shadow-runner-neon-escape.git"
+  },
+  "homepage": "https://poketubeadventures-dot.github.io/shadow-runner-neon-escape/",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.25.1",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.25.1",
+  "type": "module",
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

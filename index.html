@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#05060f" />
+    <title>Shadow Runner: Neon Escape</title>
+    <meta
+      name="description"
+      content="Shadow Runner: Neon Escape — a fast 2D neon endless runner. Jump, slide and outrun ORION's drones across NEXUS-9."
+    />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <!-- Canvas + HUD live in a 16:9 box so the HUD always sits on the game.
+             Menus are siblings and use the whole screen. -->
+        <div id="playfield">
+          <canvas id="game"></canvas>
+
+          <!-- ================= HUD ================= -->
+        <div id="hud" class="overlay hidden" aria-live="off">
+          <div class="hud-top">
+            <div class="hud-stat">
+              <span class="hud-label">SCORE</span>
+              <span class="hud-value" id="hud-score">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">DISTANCE</span>
+              <span class="hud-value" id="hud-distance">0<span class="unit">m</span></span>
+            </div>
+            <div class="hud-stat fragments">
+              <span class="hud-label">FRAGMENTS</span>
+              <span class="hud-value" id="hud-fragments">0</span>
+            </div>
+            <button id="btn-pause" class="icon-btn" aria-label="Pause">
+              <span class="pause-bars"></span>
+            </button>
+          </div>
+
+          <div class="threat">
+            <div class="threat-track"><div class="threat-fill" id="threat-fill"></div></div>
+            <span class="threat-label" id="threat-label">INITIATION</span>
+          </div>
+
+          <div id="powerup" class="powerup hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 2 20 6.5v7c0 4.5-3.4 7.9-8 8.5-4.6-.6-8-4-8-8.5v-7L12 2Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span id="powerup-timer">SHIELD</span>
+          </div>
+
+          <div id="toast" class="toast"></div>
+
+          <div id="touch-controls" class="touch-controls">
+            <button class="touch-btn" data-action="jump" aria-label="Jump">
+              <span>JUMP</span>
+            </button>
+            <button class="touch-btn" data-action="slide" aria-label="Slide">
+              <span>SLIDE</span>
+            </button>
+          </div>
+          </div>
+        </div>
+
+        <!-- ================= LOADING ================= -->
+        <div id="screen-loading" class="screen overlay">
+          <div class="loading-inner">
+            <div class="logo-mark">
+              <span class="logo-slash"></span>
+            </div>
+            <h1 class="game-title">SHADOW<span>RUNNER</span></h1>
+            <p class="game-sub">NEON ESCAPE</p>
+            <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+            <p class="loader-text" id="loader-text">BOOTING NEXUS-9…</p>
+          </div>
+        </div>
+
+        <!-- ================= MAIN MENU ================= -->
+        <div id="screen-menu" class="screen overlay hidden">
+          <div class="menu-inner">
+            <div class="logo-mark small"><span class="logo-slash"></span></div>
+            <h1 class="game-title">SHADOW<span>RUNNER</span></h1>
+            <p class="game-sub">NEON ESCAPE</p>
+
+            <div class="best-row">
+              <div class="best-item">
+                <span class="best-label">BEST SCORE</span>
+                <span class="best-value" id="menu-best">0</span>
+              </div>
+              <div class="best-item">
+                <span class="best-label">FRAGMENTS</span>
+                <span class="best-value cyan" id="menu-fragments">0</span>
+              </div>
+              <div class="best-item">
+                <span class="best-label">FARTHEST</span>
+                <span class="best-value" id="menu-distance">0m</span>
+              </div>
+            </div>
+
+            <div class="menu-actions">
+              <button id="btn-play" class="btn primary">
+                <span class="btn-glow"></span>RUN
+              </button>
+              <div class="menu-row">
+                <button id="btn-upgrades" class="btn">UPGRADES</button>
+                <button id="btn-howto" class="btn">HOW TO PLAY</button>
+                <button id="btn-settings" class="btn icon" aria-label="Settings">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                      d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <p class="menu-foot">SPACE / TAP — JUMP &nbsp;·&nbsp; DOWN / SWIPE — SLIDE</p>
+          </div>
+        </div>
+
+        <!-- ================= PAUSE ================= -->
+        <div id="screen-pause" class="screen overlay hidden">
+          <div class="panel">
+            <h2 class="panel-title">PAUSED</h2>
+            <p class="panel-sub" id="pause-stats">0m · 0 fragments</p>
+            <div class="panel-actions">
+              <button id="btn-resume" class="btn primary">RESUME</button>
+              <button id="btn-restart" class="btn">RESTART</button>
+              <button id="btn-quit" class="btn ghost">MAIN MENU</button>
+            </div>
+            <div class="toggle-row">
+              <button class="toggle" id="pause-music" data-on="true">MUSIC</button>
+              <button class="toggle" id="pause-sfx" data-on="true">SOUND FX</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= GAME OVER ================= -->
+        <div id="screen-over" class="screen overlay hidden">
+          <div class="panel wide">
+            <p class="over-kicker" id="over-kicker">SIGNAL LOST</p>
+            <h2 class="over-score" id="over-score">0</h2>
+            <p class="panel-sub" id="over-newbest">NEW PERSONAL BEST</p>
+
+            <div class="result-grid">
+              <div class="result-item">
+                <span class="result-label">DISTANCE</span>
+                <span class="result-value" id="over-distance">0m</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">FRAGMENTS</span>
+                <span class="result-value cyan" id="over-fragments">0</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">BEST</span>
+                <span class="result-value" id="over-best">0</span>
+              </div>
+            </div>
+
+            <div class="panel-actions">
+              <button id="btn-retry" class="btn primary large">RETRY</button>
+              <button id="btn-over-menu" class="btn ghost">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= UPGRADES ================= -->
+        <div id="screen-upgrades" class="screen overlay hidden">
+          <div class="panel wide">
+            <div class="panel-head">
+              <h2 class="panel-title">UPGRADES</h2>
+              <span class="wallet"><span class="hex"></span><span id="upg-balance">0</span></span>
+            </div>
+            <div class="upgrade-list" id="upgrade-list"></div>
+            <div class="panel-actions">
+              <button class="btn ghost" data-close>BACK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= SETTINGS ================= -->
+        <div id="screen-settings" class="screen overlay hidden">
+          <div class="panel">
+            <h2 class="panel-title">SETTINGS</h2>
+            <div class="settings-list">
+              <button class="toggle wide" id="set-music" data-on="true">MUSIC</button>
+              <button class="toggle wide" id="set-sfx" data-on="true">SOUND FX</button>
+              <button class="toggle wide" id="set-shake" data-on="true">SCREEN SHAKE</button>
+              <button class="toggle wide" id="set-effects" data-on="true">PARTICLE EFFECTS</button>
+            </div>
+            <p class="settings-note">
+              Progress is saved in this browser only. Clearing site data erases it.
+            </p>
+            <div class="panel-actions">
+              <button class="btn ghost" data-close>BACK</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= HOW TO PLAY ================= -->
+        <div id="screen-howto" class="screen overlay hidden">
+          <div class="panel wide">
+            <h2 class="panel-title">HOW TO PLAY</h2>
+            <div class="howto-grid">
+              <div class="howto-item">
+                <span class="howto-key">SPACE</span>
+                <span class="howto-desc">or ↑ / W / tap — jump over spikes, crates and gaps</span>
+              </div>
+              <div class="howto-item">
+                <span class="howto-key">↓</span>
+                <span class="howto-desc">or S / swipe down — slide under laser beams</span>
+              </div>
+              <div class="howto-item">
+                <span class="howto-key">P</span>
+                <span class="howto-desc">or ESC — pause the run</span>
+              </div>
+            </div>
+            <ul class="howto-list">
+              <li>You run automatically. Timing is everything.</li>
+              <li>Collect <b class="cyan">fragments</b> to spend on upgrades.</li>
+              <li>Grab a <b class="violet">shield</b> to survive one hit.</li>
+              <li>Pass close to a hazard for a <b>near-miss bonus</b>.</li>
+              <li>Speed rises in stages. Stay past 4 minutes for maximum threat.</li>
+            </ul>
+            <div class="panel-actions">
+              <button class="btn ghost" data-close>GOT IT</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rotate-hint" class="rotate-hint" aria-hidden="true">
+          <p>Rotate your device sideways for the best experience</p>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
