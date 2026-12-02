@@ -1,9 +1,10 @@
 /**
  * BootScene
  *
- * 1. Looks for optional character art in /assets/char/ (see
- *    public/assets/char/README.md). Missing files are not an error — we fall
- *    back to the built-in procedural runner.
+ * 1. Looks for optional character art in src/assets/char/ (see
+ *    src/assets/char/README.md). Files are bundled by Vite, so a missing pose
+ *    costs nothing — no 404 probe at runtime, we fall back to the built-in
+ *    procedural runner.
  * 2. Generates every other texture procedurally.
  * 3. Hands over to the menu.
  */
@@ -13,7 +14,19 @@ import { buildArt, type ArtKeys } from '../game/art';
 import { bus } from '../game/events';
 import { Portal } from '../game/portal';
 
-const CHAR_DIR = 'assets/char';
+/**
+ * Every PNG dropped into src/assets/char/ is resolved at build time. The map is
+ * empty when the folder only contains this README, which is the default.
+ */
+const CHAR_ART = import.meta.glob('../assets/char/*.png', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+function charUrl(file: string): string | null {
+  return CHAR_ART[`../assets/char/${file}`] ?? null;
+}
 
 function loadImage(scene: Phaser.Scene, key: string, url: string): Promise<boolean> {
   return new Promise((resolve) => {
@@ -74,12 +87,17 @@ export class BootScene extends Phaser.Scene {
     const custom: Partial<ArtKeys> = {};
     let usingCustom = false;
 
+    const load = (key: string, file: string): Promise<boolean> => {
+      const url = charUrl(file);
+      return url ? loadImage(this, key, url) : Promise.resolve(false);
+    };
+
     const [hasSingle, hasSheet, hasJump, hasSlide, hasHit] = await Promise.all([
-      loadImage(this, 'custom-run', `${CHAR_DIR}/shadow-run.png`),
-      loadImage(this, 'custom-run-sheet', `${CHAR_DIR}/shadow-run-sheet.png`),
-      loadImage(this, 'custom-jump', `${CHAR_DIR}/shadow-jump.png`),
-      loadImage(this, 'custom-slide', `${CHAR_DIR}/shadow-slide.png`),
-      loadImage(this, 'custom-hit', `${CHAR_DIR}/shadow-hit.png`),
+      load('custom-run', 'shadow-run.png'),
+      load('custom-run-sheet', 'shadow-run-sheet.png'),
+      load('custom-jump', 'shadow-jump.png'),
+      load('custom-slide', 'shadow-slide.png'),
+      load('custom-hit', 'shadow-hit.png'),
     ]);
 
     bus.emit('boot:progress', 0.45);

@@ -80,9 +80,9 @@ prints a pass/fail summary. Current result: **21 patterns × 8 speeds, PASS**.
 ## Custom character art
 
 The game ships with a procedural shadow runner. To use your own character,
-drop PNGs into [`public/assets/char/`](public/assets/char/README.md) using the
-documented names and sizes. Missing files fall back per pose, so you can replace
-just the run cycle at first.
+drop PNGs into [`src/assets/char/`](src/assets/char/README.md) using the
+documented names and sizes. Files are bundled at build time; missing files fall
+back per pose, so you can replace just the run cycle at first.
 
 ## Deploy
 

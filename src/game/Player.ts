@@ -46,9 +46,25 @@ export class Player {
 
     this.sprite = scene.add
       .image(this.x, this.feetY, keys.run[0])
-      .setOrigin(0.5, 0.953)
-      .setScale(0.62)
       .setDepth(6);
+
+    this.applyPose(keys.run[0], 186, 200, 0.953);
+  }
+
+  /**
+   * Puts a pose on screen at a consistent height no matter what the source
+   * texture is. Procedural art and user-supplied PNGs can have completely
+   * different resolutions; normalising here means a 256×512 character sheet
+   * and the built-in 240×300 runner occupy the same footprint.
+   */
+  private applyPose(key: string, targetH: number, maxW: number, fallbackOrigin: number): void {
+    this.sprite.setTexture(key);
+    const src = this.sprite.texture.getSourceImage() as { width: number; height: number };
+    const scale = Math.min(targetH / src.height, maxW / src.width);
+    const customTex = key.startsWith('custom');
+    this.sprite.setScale(scale);
+    this.sprite.setOrigin(0.5, customTex ? 1 : fallbackOrigin);
+    this.sprite.y = this.feetY;
   }
 
   get grounded(): boolean {
@@ -142,27 +158,18 @@ export class Player {
     const now = performance.now();
 
     if (this.state === 'slide') {
-      this.sprite.setTexture(this.keys.slide);
-      this.sprite.setScale(0.55);
-      this.sprite.setOrigin(0.5, 0.937);
-      this.sprite.y = this.feetY;
+      this.applyPose(this.keys.slide, 105, 220, 0.937);
       this.sprite.setTint(now < this.flashUntil ? 0xff9fbf : 0xffffff);
     } else if (this.state === 'jump') {
-      this.sprite.setTexture(this.keys.jump);
-      this.sprite.setScale(0.62);
-      this.sprite.setOrigin(0.5, 0.953);
-      this.sprite.y = this.feetY;
+      this.applyPose(this.keys.jump, 186, 200, 0.953);
       this.sprite.setTint(now < this.flashUntil ? 0xff9fbf : 0xffffff);
     } else if (this.state === 'dead') {
-      this.sprite.setTexture(this.keys.hit);
+      this.applyPose(this.keys.hit, 186, 200, 0.953);
       this.sprite.setTint(0xff3355);
     } else {
       this.runTime += dt;
       const frame = Math.floor(this.runTime * RUN_FPS) % this.keys.run.length;
-      this.sprite.setTexture(this.keys.run[frame]);
-      this.sprite.setScale(0.62);
-      this.sprite.setOrigin(0.5, 0.953);
-      this.sprite.y = this.feetY;
+      this.applyPose(this.keys.run[frame], 186, 200, 0.953);
       this.sprite.setTint(0xffffff);
     }
 
@@ -189,7 +196,7 @@ export class Player {
   kill(): void {
     this.state = 'dead';
     this.vy = 0;
-    this.sprite.setTexture(this.keys.hit);
+    this.applyPose(this.keys.hit, 186, 200, 0.953);
     this.sprite.setTint(0xff3355);
   }
 
@@ -205,8 +212,6 @@ export class Player {
     this.sprite.clearTint();
     this.sprite.setAlpha(1);
     this.sprite.setAngle(0);
-    this.sprite.setTexture(this.keys.run[0]);
-    this.sprite.setScale(0.62);
-    this.sprite.setOrigin(0.5, 0.953);
+    this.applyPose(this.keys.run[0], 186, 200, 0.953);
   }
 }
