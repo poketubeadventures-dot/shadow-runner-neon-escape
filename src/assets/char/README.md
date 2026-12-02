@@ -11,6 +11,8 @@ the procedural art for that pose — nothing breaks, and no request is made.
 | `shadow-jump.png` | Jump / airborne pose | 256 × 512 |
 | `shadow-slide.png` | Slide pose | 512 × 256 |
 | `shadow-hit.png` | Death / hit pose | 256 × 512 |
+| `shadow-portrait.png` | Character-screen showcase (not animated) | 441 × 577 |
+| `shadow-avatar.png` | Small round avatar in the menu button | 348 × 348 |
 
 Notes:
 

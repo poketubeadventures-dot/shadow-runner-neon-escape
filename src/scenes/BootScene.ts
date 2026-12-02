@@ -129,11 +129,14 @@ export class BootScene extends Phaser.Scene {
       usingCustom = true;
     }
 
+    // If only a single custom run pose is supplied, reuse it for jump / slide /
+    // hit so the character never pops back to the procedural runner mid-run.
+    const fallback = custom.run?.[0];
     const finalArt: ArtKeys = {
       run: custom.run ?? art.run,
-      jump: custom.jump ?? art.jump,
-      slide: custom.slide ?? art.slide,
-      hit: custom.hit ?? art.hit,
+      jump: custom.jump ?? fallback ?? art.jump,
+      slide: custom.slide ?? fallback ?? art.slide,
+      hit: custom.hit ?? fallback ?? art.hit,
     };
 
     this.registry.set('art', finalArt);

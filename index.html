@@ -138,6 +138,10 @@
               </button>
               <div class="menu-row">
                 <button id="btn-upgrades" class="btn">UPGRADES</button>
+                <button id="btn-character" class="btn with-thumb">
+                  <img id="menu-char-thumb" class="btn-thumb" alt="" />
+                  <span>CHARACTER</span>
+                </button>
                 <button id="btn-howto" class="btn">HOW TO PLAY</button>
                 <button id="btn-settings" class="btn icon" aria-label="Settings">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -260,6 +264,37 @@
             </ul>
             <div class="panel-actions">
               <button class="btn ghost" data-close>GOT IT</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= CHARACTER ================= -->
+        <div id="screen-character" class="screen overlay hidden">
+          <div class="panel wide character-panel">
+            <div class="panel-head">
+              <h2 class="panel-title">CHARACTER</h2>
+              <span class="char-tag">NEXUS-9 RUNNER</span>
+            </div>
+            <div class="char-showcase">
+              <div class="char-art">
+                <img id="char-portrait" alt="Shadow, the runner" />
+              </div>
+              <div class="char-info">
+                <h3 class="char-name">SHADOW</h3>
+                <p class="char-role">ORION'S MOST WANTED</p>
+                <p class="char-bio">
+                  A ghost in the neon. Shadow knows every alley, rail and rooftop
+                  in NEXUS-9 — and ORION's drones know the price on his head.
+                </p>
+                <div class="char-stats">
+                  <div><span>CLASS</span><b>RUNNER</b></div>
+                  <div><span>ORIGIN</span><b>NEXUS-9</b></div>
+                  <div><span>HUNTER</span><b class="cyan">ORION</b></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="btn ghost" data-close>BACK</button>
             </div>
           </div>
         </div>

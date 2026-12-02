@@ -12,6 +12,8 @@ import { Save } from './game/save';
 import { audio } from './game/audio';
 import { UPGRADES } from './game/config';
 import { Portal } from './game/portal';
+import portraitUrl from './assets/char/shadow-portrait.png?url';
+import avatarUrl from './assets/char/shadow-avatar.png?url';
 
 let game: Phaser.Game | null = null;
 
@@ -20,9 +22,26 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T =>
 
 const fmt = (n: number): string => Math.floor(n).toLocaleString('en-US');
 
-type ScreenName = 'loading' | 'menu' | 'pause' | 'over' | 'upgrades' | 'settings' | 'howto';
+type ScreenName =
+  | 'loading'
+  | 'menu'
+  | 'pause'
+  | 'over'
+  | 'upgrades'
+  | 'settings'
+  | 'howto'
+  | 'character';
 
-const SCREENS: ScreenName[] = ['loading', 'menu', 'pause', 'over', 'upgrades', 'settings', 'howto'];
+const SCREENS: ScreenName[] = [
+  'loading',
+  'menu',
+  'pause',
+  'over',
+  'upgrades',
+  'settings',
+  'howto',
+  'character',
+];
 
 let current: ScreenName | null = 'loading';
 let toastTimer = 0;
@@ -214,7 +233,13 @@ export function initUI(g: Phaser.Game): void {
     syncToggles();
     show('settings');
   });
+  on('btn-character', () => show('character'));
   on('btn-howto', () => show('howto'));
+
+  const portrait = document.getElementById('char-portrait') as HTMLImageElement | null;
+  if (portrait) portrait.src = portraitUrl;
+  const avatar = document.getElementById('menu-char-thumb') as HTMLImageElement | null;
+  if (avatar) avatar.src = avatarUrl;
 
   document.querySelectorAll<HTMLElement>('[data-close]').forEach((el) => {
     el.addEventListener('click', () => {
@@ -262,7 +287,13 @@ export function initUI(g: Phaser.Game): void {
 
   /* ---- keyboard shortcuts for menus ---- */
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (current === 'settings' || current === 'howto' || current === 'upgrades')) {
+    if (
+      e.key === 'Escape' &&
+      (current === 'settings' ||
+        current === 'howto' ||
+        current === 'upgrades' ||
+        current === 'character')
+    ) {
       show('menu');
       return;
     }

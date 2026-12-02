@@ -131,8 +131,10 @@ export class Player {
       }
     }
 
-    // integrate vertical motion
-    if (this.state === 'jump' || this.state === 'slide') {
+    // Integrate vertical motion only when actually airborne. A grounded slide
+    // must not accumulate gravity and get mistaken for a landing next frame.
+    const airborne = this.state === 'jump' || (this.state === 'slide' && this.feetY < GROUND_Y);
+    if (airborne) {
       this.vy += PHYSICS.gravity * dt;
       this.feetY += this.vy * dt;
     }
@@ -140,8 +142,13 @@ export class Player {
     // land — only from above. Falling past the surface into a pit must never
     // "snap" the runner back up when the far edge scrolls into view.
     const nearSurface = this.feetY >= GROUND_Y && this.feetY < GROUND_Y + 46;
-    const canLand = nearSurface && this.vy >= 0 && !overPit;
-    if (canLand && this.state !== 'run') {
+    const canLand =
+      nearSurface &&
+      this.vy >= 0 &&
+      !overPit &&
+      this.state !== 'run' &&
+      (this.state === 'jump' || this.feetY > GROUND_Y);
+    if (canLand) {
       this.feetY = GROUND_Y;
       this.vy = 0;
       this.state = 'run';

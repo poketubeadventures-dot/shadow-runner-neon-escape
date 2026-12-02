@@ -71,10 +71,18 @@ export class MenuScene extends Phaser.Scene {
       hit: 'shadow-hit',
     };
 
+    // Normalise the menu runner the same way the gameplay sprite is normalised,
+    // so a 441×577 custom PNG and the 240×300 procedural art read at the same
+    // size instead of the custom art suddenly filling the screen.
+    const custom = !!this.registry.get('customArt');
+    const src = this.textures.get(this.art.run[0]).getSourceImage() as {
+      width: number;
+      height: number;
+    };
     this.runner = this.add
       .image(215, GROUND_Y, this.art.run[0])
-      .setOrigin(0.5, 0.953)
-      .setScale(0.62)
+      .setOrigin(0.5, custom ? 1 : 0.953)
+      .setScale(230 / src.height)
       .setDepth(6)
       .setAlpha(0.9);
 

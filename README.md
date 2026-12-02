@@ -6,9 +6,9 @@ grid and stay one step ahead of ORION's drones.
 
 **Play it:** <https://poketubeadventures-dot.github.io/shadow-runner-neon-escape/>
 
-No install, no download, no external assets — the whole game is a small
-Phaser 3 + Vite + TypeScript bundle with procedurally drawn art and synthesised
-audio.
+No install, no download, no external services — the whole game is a small
+Phaser 3 + Vite + TypeScript bundle with bundled character art, procedurally
+drawn environments and synthesised audio.
 
 ## Controls
 
@@ -33,6 +33,8 @@ rather than twitchy.
 - Score, distance, local best score and a persistent fragment wallet.
 - Four permanent upgrades: shield duration, fragment magnet, boost, fragment
   yield.
+- A **CHARACTER** screen showing the original artwork, plus a character avatar
+  on the main menu.
 - Pause / resume, retry, settings (music, SFX, screen shake, particles) and a
   how-to-play panel.
 - Fully responsive: 16:9 playfield with a full-screen menu layer, safe-area
@@ -45,9 +47,10 @@ rather than twitchy.
 - **Phaser 3** for the game loop and rendering (Canvas 2D fallback built in).
 - **Vite** for the dev server and production build.
 - **TypeScript** in strict mode.
-- All art is generated at boot with the Canvas API; all audio is synthesised
-  with Web Audio. There are no binary art or audio files, no CDN calls and no
-  external fonts, which keeps the initial download far below portal limits.
+- Environment art, hazards and effects are generated at boot with the Canvas
+  API; all audio is synthesised with Web Audio. The character ships as a small
+  set of bundled PNGs. There are no CDN calls and no external fonts, which
+  keeps the initial download well below portal limits.
 
 ## Develop
 
@@ -79,10 +82,12 @@ prints a pass/fail summary. Current result: **21 patterns × 8 speeds, PASS**.
 
 ## Custom character art
 
-The game ships with a procedural shadow runner. To use your own character,
-drop PNGs into [`src/assets/char/`](src/assets/char/README.md) using the
-documented names and sizes. Files are bundled at build time; missing files fall
-back per pose, so you can replace just the run cycle at first.
+The game ships with the runner artwork in
+[`src/assets/char/`](src/assets/char/README.md). To swap in your own character,
+drop PNGs into that folder using the documented names and sizes. Files are
+bundled at build time. If only `shadow-run.png` is supplied, it is reused for
+the jump and hit poses so the character never pops back to procedural art
+mid-run; a missing slide pose falls back the same way.
 
 ## Deploy
 
